@@ -6,7 +6,8 @@ export default function App() {
         mobile: "",
         email: "",
         upi_id: "",
-        ticket_type: "premium", // must match backend enum: premium | non_premium | guest
+        ticket_type: "premium", // premium | non_premium | guest
+        ticket_count: 1,        // NEW: number of tickets
     });
 
     const [loading, setLoading] = useState(false);
@@ -15,7 +16,18 @@ export default function App() {
     const [validationError, setValidationError] = useState(null);
 
     function handleChange(e) {
-        setForm({ ...form, [e.target.name]: e.target.value });
+        const { name, value } = e.target;
+
+        // Keep ticket_count as a number
+        if (name === "ticket_count") {
+            const parsed = parseInt(value, 10);
+            setForm((prev) => ({
+                ...prev,
+                ticket_count: isNaN(parsed) ? "" : parsed,
+            }));
+        } else {
+            setForm((prev) => ({ ...prev, [name]: value }));
+        }
     }
 
     async function submitForm(e) {
@@ -107,6 +119,22 @@ export default function App() {
                         <option value="guest">Guest</option>
                     </select>
 
+                    {/* NEW: ticket_count input */}
+                    <div>
+                        <label className="block mb-1 text-sm text-gray-300">
+                            Number of Tickets
+                        </label>
+                        <input
+                            type="number"
+                            min="1"
+                            className="w-full p-3 bg-gray-700 rounded focus:ring-2 ring-blue-500"
+                            name="ticket_count"
+                            value={form.ticket_count}
+                            onChange={handleChange}
+                            required
+                        />
+                    </div>
+
                     <button
                         disabled={loading}
                         className="w-full p-3 bg-blue-600 hover:bg-blue-700 rounded mt-4 font-semibold disabled:opacity-50"
@@ -139,9 +167,19 @@ export default function App() {
                         <p className="text-green-400 font-semibold">Ticket Generated!</p>
                         <p className="mt-2 text-sm">
                             Ticket ID:{" "}
-                            <span className="font-mono break-all">{result.ticket_uid}</span>
+                            <span className="font-mono break-all">
+                                {result.ticket_uid}
+                            </span>
                         </p>
                         <p className="text-sm">Email sent to: {result.email}</p>
+                        {typeof result.ticket_count !== "undefined" && (
+                            <p className="text-sm mt-1">
+                                Number of Tickets:{" "}
+                                <span className="font-semibold">
+                                    {result.ticket_count}
+                                </span>
+                            </p>
+                        )}
                     </div>
                 )}
             </div>
